@@ -1,0 +1,35 @@
+<div class="card">
+  <h2>Create New Game</h2>
+
+  <div *ngIf="error" style="color: red; margin-bottom: 15px;">{{ error }}</div>
+
+  <form (ngSubmit)="onSubmit()">
+    <div class="form-group">
+      <label for="name">Game Name *</label>
+      <input type="text" id="name" [(ngModel)]="game.name" name="name" required>
+    </div>
+
+    <div class="form-group">
+      <label for="payAmount">Pay Amount ($) *</label>
+      <input type="number" id="payAmount" [(ngModel)]="game.payAmount" name="payAmount" min="0" step="0.01" required>
+    </div>
+
+    <div class="form-group">
+      <label for="dateTime">Date & Time</label>
+      <input type="datetime-local" id="dateTime" [(ngModel)]="game.dateTime" name="dateTime">
+    </div>
+
+    <div class="form-group">
+      <label>
+        <input type="checkbox" [(ngModel)]="game.wta" name="wta">
+        Winner Takes All (WTA)
+      </label>
+    </div>
+
+    <div class="modal-actions">
+      <button type="button" class="btn btn-secondary" (click)="cancel()" [disabled]="loading">Cancel</button>
+      <button type="submit" class="btn btn-primary" [disabled]="loading">{{ loading ? 'Creating...' : 'Create Game' }}</button>
+    </div>
+  </form>
+</div>
+

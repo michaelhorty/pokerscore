@@ -1,0 +1,127 @@
+<div class="card">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+    <h2>Player Management</h2>
+    <button class="btn btn-primary" (click)="toggleAddPlayer()">
+      {{ showAddPlayer ? 'Cancel' : 'Add New Player' }}
+    </button>
+  </div>
+
+  <div *ngIf="error" style="color: red; margin-bottom: 15px;">{{ error }}</div>
+
+  <div *ngIf="loading">Loading players...</div>
+
+  <!-- Add Player Form -->
+  <div *ngIf="showAddPlayer" class="card" style="background-color: #f8f9fa; margin-bottom: 20px;">
+    <h3>Add New Player</h3>
+    <div class="form-group">
+      <label for="friendlyName">Friendly Name *</label>
+      <input type="text" id="friendlyName" [(ngModel)]="newPlayer.friendlyName" required>
+    </div>
+
+    <div class="form-group">
+      <label>Payment Types</label>
+      <div style="display: flex; gap: 10px; margin-bottom: 10px;">
+        <input type="text" [(ngModel)]="newPaymentType.name" placeholder="Payment Name">
+        <input type="text" [(ngModel)]="newPaymentType.id" placeholder="Payment ID">
+        <button type="button" class="btn btn-secondary" (click)="addPaymentType()">Add</button>
+      </div>
+      <div *ngIf="newPlayer.paymentTypes.length > 0">
+        <ul style="list-style: none; padding: 0;">
+          <li *ngFor="let pt of newPlayer.paymentTypes; let i = index" style="padding: 5px; background: white; margin-bottom: 5px; border-radius: 4px;">
+            {{ pt.name }} ({{ pt.id }}) 
+            <button type="button" class="btn btn-danger" (click)="removePaymentType(i)" style="padding: 2px 8px; float: right;">Remove</button>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <button class="btn btn-primary" (click)="createPlayer()" [disabled]="loading">
+      {{ loading ? 'Creating...' : 'Create Player' }}
+    </button>
+  </div>
+
+  <!-- Players List -->
+  <table *ngIf="!loading">
+    <thead>
+      <tr>
+        <th>Friendly Name</th>
+        <th>Aliases</th>
+        <th>Payment Types</th>
+        <th>Games Played</th>
+        <th>Total Dues</th>
+        <th>Total Wins</th>
+        <th>Net Winnings</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let player of players">
+        <td><strong>{{ player.friendlyName }}</strong></td>
+        <td>
+          <span *ngIf="player.aliasesUsed.length === 0" style="color: #999;">None</span>
+          <span *ngFor="let alias of player.aliasesUsed; let isLast = last">
+            {{ alias }}<span *ngIf="!isLast">, </span>
+          </span>
+        </td>
+        <td>
+          <span *ngIf="player.paymentTypes.length === 0" style="color: #999;">None</span>
+          <span *ngFor="let pt of player.paymentTypes; let isLast = last">
+            {{ pt.name }}<span *ngIf="!isLast">, </span>
+          </span>
+        </td>
+        <td>{{ player.numberOfGamesPlayed }}</td>
+        <td>${{ player.totalAmountOfDues }}</td>
+        <td>${{ player.totalAmountOfWins }}</td>
+        <td [style.color]="player.netWinnings >= 0 ? 'green' : 'red'">${{ player.netWinnings }}</td>
+        <td>
+          <button class="btn btn-primary" (click)="startEdit(player)" style="margin-right: 5px;">Edit</button>
+          <button class="btn btn-danger" (click)="deletePlayer(player.friendlyName)">Delete</button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- Edit Player Modal -->
+  <div class="modal" [class.show]="editingPlayer !== null">
+    <div class="modal-content" *ngIf="editingPlayer">
+      <div class="modal-header">
+        <h2>Edit Player</h2>
+      </div>
+      
+      <div class="form-group">
+        <label>Friendly Name</label>
+        <input type="text" [(ngModel)]="editingPlayer.friendlyName">
+      </div>
+
+      <div class="form-group">
+        <label>Aliases Used</label>
+        <input type="text" [(ngModel)]="editingPlayer.aliasesUsed" placeholder="Comma-separated aliases">
+      </div>
+
+      <div class="form-group">
+        <label>Payment Types</label>
+        <div style="display: flex; gap: 10px; margin-bottom: 10px;">
+          <input type="text" [(ngModel)]="editPaymentType.name" placeholder="Payment Name">
+          <input type="text" [(ngModel)]="editPaymentType.id" placeholder="Payment ID">
+          <button type="button" class="btn btn-secondary" (click)="addEditPaymentType()">Add</button>
+        </div>
+        <div *ngIf="editingPlayer.paymentTypes.length > 0">
+          <ul style="list-style: none; padding: 0;">
+            <li *ngFor="let pt of editingPlayer.paymentTypes; let i = index" style="padding: 5px; background: #f8f9fa; margin-bottom: 5px; border-radius: 4px;">
+              {{ pt.name }} ({{ pt.id }}) 
+              <button type="button" class="btn btn-danger" (click)="removeEditPaymentType(i)" style="padding: 2px 8px; float: right;">Remove</button>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn btn-secondary" (click)="cancelEdit()">Cancel</button>
+        <button class="btn btn-primary" (click)="savePlayer()" [disabled]="loading">
+          {{ loading ? 'Saving...' : 'Save' }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+

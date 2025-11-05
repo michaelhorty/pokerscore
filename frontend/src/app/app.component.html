@@ -1,0 +1,15 @@
+<nav class="navbar">
+  <div class="container">
+    <h1>{{ title }}</h1>
+    <ul class="nav-links">
+      <li><a routerLink="/games" routerLinkActive="active">Games</a></li>
+      <li><a routerLink="/players" routerLinkActive="active">Players</a></li>
+      <li><a routerLink="/reports" routerLinkActive="active">Reports</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main class="container">
+  <router-outlet></router-outlet>
+</main>
+

@@ -1,0 +1,142 @@
+<div *ngIf="loading">Loading game details...</div>
+
+<div *ngIf="error" style="color: red; margin-bottom: 15px;">{{ error }}</div>
+
+<div *ngIf="game" class="card">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+    <div>
+      <h2>{{ game.name }}</h2>
+      <p style="color: #666; margin-top: 5px;">{{ formatDate(game.dateTime) }}</p>
+    </div>
+    <button class="btn btn-secondary" (click)="goBack()">Back to Games</button>
+  </div>
+
+  <div style="margin-bottom: 20px;">
+    <strong>Pay Amount:</strong> ${{ game.payAmount }} | 
+    <strong>WTA:</strong> {{ game.wta ? 'Yes' : 'No' }} | 
+    <strong>Total Payout:</strong> ${{ game.totalPayout }}
+  </div>
+
+  <div style="margin-bottom: 20px;">
+    <button class="btn btn-primary" (click)="toggleAddPlayer()" style="margin-right: 10px;">
+      {{ showAddPlayer ? 'Cancel' : 'Add Player' }}
+    </button>
+    <button class="btn btn-success" (click)="openEndGameModal()" [disabled]="game.paymentsFinalized">
+      End Game
+    </button>
+  </div>
+
+  <!-- Add Player Form -->
+  <div *ngIf="showAddPlayer" class="card" style="background-color: #f8f9fa; margin-bottom: 20px;">
+    <h3>Add Player to Game</h3>
+    <div class="form-group">
+      <label>Select Player</label>
+      <select [(ngModel)]="selectedPlayerId" (change)="onPlayerSelected()">
+        <option value="">-- Select Player --</option>
+        <option *ngFor="let player of availablePlayers" [value]="player.friendlyName">
+          {{ player.friendlyName }}
+        </option>
+      </select>
+    </div>
+
+    <div *ngIf="selectedPlayerId">
+      <div class="form-group">
+        <label>
+          <input type="radio" [(ngModel)]="useNewAlias" [value]="false" name="aliasType">
+          Use Existing Alias
+        </label>
+        <select *ngIf="!useNewAlias" [(ngModel)]="selectedAlias" style="margin-top: 5px; width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+          <option *ngFor="let alias of players.find(p => p.friendlyName === selectedPlayerId)?.aliasesUsed || []" [value]="alias">
+            {{ alias }}
+          </option>
+          <option [value]="selectedPlayerId">{{ selectedPlayerId }}</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>
+          <input type="radio" [(ngModel)]="useNewAlias" [value]="true" name="aliasType">
+          Create New Alias
+        </label>
+        <input *ngIf="useNewAlias" type="text" [(ngModel)]="newAlias" placeholder="New alias name" style="margin-top: 5px; width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+      </div>
+
+      <button class="btn btn-primary" (click)="addPlayerToGame()">Add Player</button>
+    </div>
+  </div>
+
+  <!-- Players Table -->
+  <h3>Players ({{ game.players.length }})</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>Player/Alias</th>
+        <th>Place</th>
+        <th>Dues</th>
+        <th>Won</th>
+        <th>Net</th>
+        <th>Paid</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let player of game.players">
+        <td><strong>{{ getPlayerName(player) }}</strong></td>
+        <td>
+          <select [value]="player.place || ''" (change)="setPlayerPlace(player.playerId, +$any($event.target).value)" style="width: 60px;">
+            <option value="">--</option>
+            <option *ngFor="let i of getPlaceOptions()" [value]="i">{{ i }}</option>
+          </select>
+        </td>
+        <td>${{ player.winningsInfo.dues }}</td>
+        <td>
+          <input type="number" [value]="player.winningsInfo.won" (blur)="setPlayerWinnings(player.playerId, +$any($event.target).value)" style="width: 80px;" min="0" step="0.01">
+        </td>
+        <td>${{ player.winningsInfo.net }}</td>
+        <td>
+          <input type="checkbox" [checked]="player.winningsInfo.paid" (change)="togglePlayerPaid(player.playerId, $any($event.target).checked)">
+        </td>
+        <td>
+          <button class="btn btn-danger" (click)="removePlayer(player.playerId)">Remove</button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- End Game Modal -->
+<div class="modal" [class.show]="showEndGameModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2>End Game</h2>
+    </div>
+    <div class="form-group">
+      <label>
+        <input type="radio" [(ngModel)]="useDefaultRules" [value]="true" name="payoutType">
+        Use Default Payment Rules
+      </label>
+    </div>
+    <div class="form-group">
+      <label>
+        <input type="radio" [(ngModel)]="useDefaultRules" [value]="false" name="payoutType">
+        Custom Payouts
+      </label>
+    </div>
+    
+    <div *ngIf="!useDefaultRules && game" style="margin-top: 15px;">
+      <h4>Custom Payouts:</h4>
+      <div *ngFor="let player of game.players" class="form-group">
+        <label>{{ getPlayerName(player) }}:</label>
+        <input type="number" [(ngModel)]="customPayouts[player.playerId]" min="0" step="0.01" style="width: 100%;">
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn btn-secondary" (click)="closeEndGameModal()">Cancel</button>
+      <button class="btn btn-success" (click)="endGame()" [disabled]="loading">
+        {{ loading ? 'Ending...' : 'End Game' }}
+      </button>
+    </div>
+  </div>
+</div>
+

@@ -1,0 +1,41 @@
+<div class="card">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+    <h2>Active Games</h2>
+    <button class="btn btn-primary" (click)="createGame()">Create New Game</button>
+  </div>
+
+  <div *ngIf="error" style="color: red; margin-bottom: 15px;">{{ error }}</div>
+
+  <div *ngIf="loading">Loading games...</div>
+
+  <div *ngIf="!loading && games.length === 0" style="text-align: center; padding: 40px; color: #666;">
+    No active games. Create a new game to get started!
+  </div>
+
+  <table *ngIf="!loading && games.length > 0">
+    <thead>
+      <tr>
+        <th>Game Name</th>
+        <th>Date & Time</th>
+        <th>Players</th>
+        <th>Pay Amount</th>
+        <th>Total Payout</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let game of games">
+        <td><strong>{{ game.name }}</strong></td>
+        <td>{{ formatDate(game.dateTime) }}</td>
+        <td>{{ game.players.length }}</td>
+        <td>${{ game.payAmount }}</td>
+        <td>${{ game.totalPayout }}</td>
+        <td>
+          <button class="btn btn-primary" (click)="viewGame(game.id)" style="margin-right: 10px;">View</button>
+          <button class="btn btn-danger" (click)="deleteGame(game.id)">Delete</button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+

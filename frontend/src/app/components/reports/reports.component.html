@@ -1,0 +1,197 @@
+<div class="card">
+  <h2>Game Reports</h2>
+
+  <div *ngIf="error" style="color: red; margin-bottom: 15px;">{{ error }}</div>
+
+  <!-- Player Totals Report -->
+  <div class="card" style="margin-top: 20px;">
+    <h3>Player Totals (All Games)</h3>
+    <table *ngIf="!loading">
+      <thead>
+        <tr>
+          <th>Player Name</th>
+          <th>Games Played</th>
+          <th>Total Dues</th>
+          <th>Total Wins</th>
+          <th>Net Winnings</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let player of playerTotals">
+          <td><strong>{{ player.friendlyName }}</strong></td>
+          <td>{{ player.numberOfGamesPlayed }}</td>
+          <td>${{ player.totalAmountOfDues }}</td>
+          <td>${{ player.totalAmountOfWins }}</td>
+          <td [style.color]="player.netWinnings >= 0 ? 'green' : 'red'">${{ player.netWinnings }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Game History Report -->
+  <div class="card" style="margin-top: 20px;">
+    <h3>Game History Report</h3>
+    <div class="form-group">
+      <label>Date Range (optional)</label>
+      <div style="display: flex; gap: 10px;">
+        <input type="date" [(ngModel)]="dateRange.startDate" placeholder="Start Date">
+        <input type="date" [(ngModel)]="dateRange.endDate" placeholder="End Date">
+        <button class="btn btn-primary" (click)="loadHistoryReport()">Filter</button>
+      </div>
+    </div>
+
+    <table *ngIf="!loading">
+      <thead>
+        <tr>
+          <th>Game Name</th>
+          <th>Date & Time</th>
+          <th>Players</th>
+          <th>Pay Amount</th>
+          <th>Total Payout</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let game of historyGames">
+          <td><strong>{{ game.name }}</strong></td>
+          <td>{{ formatDate(game.dateTime) }}</td>
+          <td>{{ game.players.length }}</td>
+          <td>${{ game.payAmount }}</td>
+          <td>${{ game.totalPayout }}</td>
+          <td>
+            <button class="btn btn-primary" (click)="viewGameDetails(game.id)">View Details</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Active Games Report -->
+  <div class="card" style="margin-top: 20px;">
+    <h3>Active Games</h3>
+    <table *ngIf="!loading">
+      <thead>
+        <tr>
+          <th>Game Name</th>
+          <th>Date & Time</th>
+          <th>Players</th>
+          <th>Pay Amount</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let game of activeGames">
+          <td><strong>{{ game.name }}</strong></td>
+          <td>{{ formatDate(game.dateTime) }}</td>
+          <td>{{ game.players.length }}</td>
+          <td>${{ game.payAmount }}</td>
+          <td>
+            <button class="btn btn-primary" (click)="viewGameDetails(game.id)">View Details</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Individual Player Report -->
+  <div class="card" style="margin-top: 20px;">
+    <h3>Player Report</h3>
+    <div class="form-group">
+      <label>Select Player</label>
+      <select [(ngModel)]="selectedPlayer">
+        <option value="">-- Select Player --</option>
+        <option *ngFor="let player of playerTotals" [value]="player.friendlyName">
+          {{ player.friendlyName }}
+        </option>
+      </select>
+      <div style="display: flex; gap: 10px; margin-top: 10px;">
+        <input type="date" [(ngModel)]="dateRange.startDate" placeholder="Start Date">
+        <input type="date" [(ngModel)]="dateRange.endDate" placeholder="End Date">
+        <button class="btn btn-primary" (click)="loadPlayerReport()" [disabled]="!selectedPlayer">Load Report</button>
+      </div>
+    </div>
+
+    <div *ngIf="playerReport" style="margin-top: 20px;">
+      <h4>{{ playerReport.player.friendlyName }} - Game Details</h4>
+      <table>
+        <thead>
+          <tr>
+            <th>Game Name</th>
+            <th>Date</th>
+            <th>Alias Used</th>
+            <th>Dues</th>
+            <th>Won</th>
+            <th>Net</th>
+            <th>Paid</th>
+            <th>Place</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let game of playerReport.gameDetails">
+            <td>{{ game.gameName }}</td>
+            <td>{{ formatDate(game.dateTime) }}</td>
+            <td>{{ game.alias }}</td>
+            <td>${{ game.dues }}</td>
+            <td>${{ game.won }}</td>
+            <td [style.color]="game.net >= 0 ? 'green' : 'red'">${{ game.net }}</td>
+            <td>{{ game.paid ? 'Yes' : 'No' }}</td>
+            <td>{{ game.place || '-' }}</td>
+          </tr>
+        </tbody>
+      </table>
+      <div style="margin-top: 15px; padding: 15px; background-color: #f8f9fa; border-radius: 4px;">
+        <h4>Totals</h4>
+        <p><strong>Games Played:</strong> {{ playerReport.totals.numberOfGamesPlayed }}</p>
+        <p><strong>Total Dues:</strong> ${{ playerReport.totals.totalAmountOfDues }}</p>
+        <p><strong>Total Wins:</strong> ${{ playerReport.totals.totalAmountOfWins }}</p>
+        <p><strong>Net Winnings:</strong> 
+          <span [style.color]="playerReport.totals.netWinnings >= 0 ? 'green' : 'red'">
+            ${{ playerReport.totals.netWinnings }}
+          </span>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Game Details Modal -->
+  <div class="modal" [class.show]="selectedGame !== null">
+    <div class="modal-content" *ngIf="selectedGame" style="max-width: 800px;">
+      <div class="modal-header">
+        <h2>{{ selectedGame.name }}</h2>
+      </div>
+      <p><strong>Date:</strong> {{ formatDate(selectedGame.dateTime) }}</p>
+      <p><strong>Pay Amount:</strong> ${{ selectedGame.payAmount }}</p>
+      <p><strong>Total Payout:</strong> ${{ selectedGame.totalPayout }}</p>
+      <p><strong>WTA:</strong> {{ selectedGame.wta ? 'Yes' : 'No' }}</p>
+      
+      <h4>Players</h4>
+      <table>
+        <thead>
+          <tr>
+            <th>Player/Alias</th>
+            <th>Place</th>
+            <th>Dues</th>
+            <th>Won</th>
+            <th>Net</th>
+            <th>Paid</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let player of selectedGame.players">
+            <td>{{ getPlayerName(player) }}</td>
+            <td>{{ player.place || '-' }}</td>
+            <td>${{ player.winningsInfo.dues }}</td>
+            <td>${{ player.winningsInfo.won }}</td>
+            <td>${{ player.winningsInfo.net }}</td>
+            <td>{{ player.winningsInfo.paid ? 'Yes' : 'No' }}</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="modal-actions">
+        <button class="btn btn-secondary" (click)="closeGameDetails()">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
